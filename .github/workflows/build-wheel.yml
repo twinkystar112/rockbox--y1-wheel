@@ -43,7 +43,14 @@ jobs:
         APT="-o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
         sudo apt-get $APT update
         sudo apt-get $APT install -y lib32z1 openjdk-17-jdk golang-go zip file
+        # the runner image's default JDK is newer and refuses -source 1.7:
+        # use the 17 just installed, for this step and the ones after it
+        J17=$(ls -d /usr/lib/jvm/java-17-openjdk-* | head -1)
+        echo "JAVA_HOME=$J17" >> "$GITHUB_ENV"
+        echo "$J17/bin" >> "$GITHUB_PATH"
+        export JAVA_HOME=$J17 PATH=$J17/bin:$PATH
         java --version
+        javac --version
         cd android/y1
         yes | ./installToolchain.sh
 
