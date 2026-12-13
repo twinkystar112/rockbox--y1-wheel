@@ -61,10 +61,22 @@ static jobject   RockboxPCM_instance;
  * to Android. Up to a knee (-3 dBFS) the gain is linear; above it the curve
  * bends smoothly toward full scale, so a loud master is rounded off rather
  * than hard-clipped. The curve is a table: 0..32767*gain -> 0..32767. */
-#include <math.h>
 static int boost_q12 = 4096;               /* gain in 4.12; 4096 = off */
 static int16_t boost_curve[1024 + 1];      /* by |x*gain| >> shift */
 static int boost_shift;
+
+/* 10^(dB/20) in 4.12, 0..12 dB (no libm in this build) */
+static const int boost_gain_q12[VOLUME_BOOST_MAX_DB + 1] = { 4096, 4596, 5157, 5786, 6492, 7284, 8173, 9170, 10289, 11544, 12953, 14533, 16306 };
+
+/* tanh, close enough for a soft knee: x(27+x^2)/(27+9x^2) reaches 1 at
+ * x = 3 and rises all the way there */
+static float soft_tanh(float x)
+{
+    if (x >= 3.0f)
+        return 1.0f;
+    float x2 = x * x;
+    return x * (27.0f + x2) / (27.0f + 9.0f * x2);
+}
 
 static int16_t boost_shape(float y)        /* y >= 0, in sample units */
 {
@@ -72,7 +84,7 @@ static int16_t boost_shape(float y)        /* y >= 0, in sample units */
     if (y <= knee)
         return (int16_t)(y + 0.5f);
     float r = fs - knee;
-    float v = knee + r * tanhf((y - knee) / r);
+    float v = knee + r * soft_tanh((y - knee) / r);
     return (int16_t)(v > fs ? fs : v + 0.5f);
 }
 
@@ -80,7 +92,7 @@ void audiohw_set_volume_boost(int db)
 {
     if (db < 0) db = 0;
     if (db > VOLUME_BOOST_MAX_DB) db = VOLUME_BOOST_MAX_DB;
-    float g = powf(10.0f, db / 20.0f);
+    float g = boost_gain_q12[db] / 4096.0f;
     /* table over the boosted range: 32768*g fits in 1024 steps of 2^shift */
     int shift = 5;
     while ((32768.0f * g) / (1 << shift) > 1024.0f)
@@ -88,7 +100,7 @@ void audiohw_set_volume_boost(int db)
     for (int i = 0; i <= 1024; i++)
         boost_curve[i] = boost_shape((float)(i << shift));
     boost_shift = shift;
-    boost_q12 = (int)(g * 4096.0f + 0.5f);
+    boost_q12 = boost_gain_q12[db];
 }
 
 static void boost_apply(int16_t *s, size_t n)
