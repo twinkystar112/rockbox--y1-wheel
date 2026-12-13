@@ -24341,3 +24341,17 @@
     *: "Loop stopped"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_VOLUME_BOOST
+  desc: in sound_settings: digital gain over the system maximum
+  user: core
+  <source>
+    *: "Volume Boost"
+  </source>
+  <dest>
+    *: "Volume Boost"
+  </dest>
+  <voice>
+    *: "Volume Boost"
+  </voice>
+</phrase>

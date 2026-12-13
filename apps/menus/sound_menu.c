@@ -88,6 +88,9 @@ static int volume_limit_callback(int action,
 /*    SOUND MENU                   */
 MENUITEM_SETTING(volume, &global_status.volume, NULL);
 MENUITEM_SETTING(volume_limit, &global_settings.volume_limit, volume_limit_callback);
+#if (CONFIG_PLATFORM & PLATFORM_ANDROID)
+MENUITEM_SETTING(volume_boost, &global_settings.volume_boost, NULL);
+#endif
 #ifdef AUDIOHW_HAVE_BASS
 MENUITEM_SETTING(bass, &global_settings.bass,
 #ifdef HAVE_SW_TONE_CONTROLS
@@ -241,6 +244,9 @@ static int timestretch_callback(int action,
 
 MAKE_MENU(sound_settings, ID2P(LANG_SOUND_SETTINGS), NULL, Icon_Audio,
           &volume
+#if (CONFIG_PLATFORM & PLATFORM_ANDROID)
+          ,&volume_boost
+#endif
           ,&volume_limit
 #ifdef AUDIOHW_HAVE_BASS
           ,&bass

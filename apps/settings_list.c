@@ -2730,6 +2730,10 @@ const struct settings_list settings[] = {
     OFFON_SETTING(0, wheel_menu_np_first, LANG_WHEEL_NP_LAYOUT, false, "wheel menu np first", NULL),
     INT_SETTING(0, wheel_ab_prev, LANG_REPEAT, 0, "wheel ab previous repeat", UNIT_INT,
                 0, 4, 1, NULL, NULL, NULL),
+#if (CONFIG_PLATFORM & PLATFORM_ANDROID)
+    INT_SETTING_NOWRAP(F_SOUNDSETTING, volume_boost, LANG_VOLUME_BOOST, 0, "volume boost",
+                UNIT_DB, 0, VOLUME_BOOST_MAX_DB, 1, NULL, NULL, audiohw_set_volume_boost),
+#endif
     OFFON_SETTING(0, wheel_theme_scale, LANG_WHEEL_THEME_SCALE, true,
                   "theme scaling", NULL),
 #ifdef INNIOASIS_Y1

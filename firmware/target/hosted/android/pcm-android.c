@@ -20,6 +20,7 @@
 
 #include <jni.h>
 #include <stdbool.h>
+#include <string.h>
 #define _SYSTEM_WITH_JNI /* for getJavaEnvironment */
 #include <pthread.h>
 #include "system.h"
@@ -54,6 +55,62 @@ static jobject   RockboxPCM_instance;
 /*
  * mutex lock/unlock wrappers neatness' sake
  */
+/* ---- volume boost ----------------------------------------------------
+ * Android's stream volume tops out where Rockbox's 0 dB is, which on some
+ * players (the Y1) is quiet. The boost multiplies the samples on their way
+ * to Android. Up to a knee (-3 dBFS) the gain is linear; above it the curve
+ * bends smoothly toward full scale, so a loud master is rounded off rather
+ * than hard-clipped. The curve is a table: 0..32767*gain -> 0..32767. */
+#include <math.h>
+static int boost_q12 = 4096;               /* gain in 4.12; 4096 = off */
+static int16_t boost_curve[1024 + 1];      /* by |x*gain| >> shift */
+static int boost_shift;
+
+static int16_t boost_shape(float y)        /* y >= 0, in sample units */
+{
+    const float fs = 32767.0f, knee = fs * 0.708f;   /* -3 dBFS */
+    if (y <= knee)
+        return (int16_t)(y + 0.5f);
+    float r = fs - knee;
+    float v = knee + r * tanhf((y - knee) / r);
+    return (int16_t)(v > fs ? fs : v + 0.5f);
+}
+
+void audiohw_set_volume_boost(int db)
+{
+    if (db < 0) db = 0;
+    if (db > VOLUME_BOOST_MAX_DB) db = VOLUME_BOOST_MAX_DB;
+    float g = powf(10.0f, db / 20.0f);
+    /* table over the boosted range: 32768*g fits in 1024 steps of 2^shift */
+    int shift = 5;
+    while ((32768.0f * g) / (1 << shift) > 1024.0f)
+        shift++;
+    for (int i = 0; i <= 1024; i++)
+        boost_curve[i] = boost_shape((float)(i << shift));
+    boost_shift = shift;
+    boost_q12 = (int)(g * 4096.0f + 0.5f);
+}
+
+static void boost_apply(int16_t *s, size_t n)
+{
+    const int g = boost_q12, sh = boost_shift;
+    const int knee = (int)(32767 * 0.708f);
+    for (size_t i = 0; i < n; i++)
+    {
+        int y = (s[i] * g) >> 12;
+        int a = y < 0 ? -y : y;
+        if (a > knee)
+        {   /* interpolate the curve */
+            int idx = a >> sh, frac = a & ((1 << sh) - 1);
+            if (idx >= 1024) { idx = 1023; frac = (1 << sh); }
+            int v = boost_curve[idx] +
+                    (((boost_curve[idx + 1] - boost_curve[idx]) * frac) >> sh);
+            y = y < 0 ? -v : v;
+        }
+        s[i] = (int16_t)y;
+    }
+}
+
 static inline void lock_audio(void)
 {
     pthread_mutex_lock(&audio_lock_mutex);
@@ -92,10 +149,22 @@ Java_org_rockbox_RockboxPCM_nativeWrite(JNIEnv *env, jobject this,
     while(left > 0 && pcm_data_size)
     {
         jint ret;
+        static int16_t scratch[8192];
+        bool boosted = boost_q12 != 4096;
         jsize transfer_size = MIN((size_t)left, pcm_data_size);
+        if (boosted)    /* through a scratch copy, never the mixer's buffer */
+            transfer_size = MIN((size_t)transfer_size, sizeof(scratch));
         /* decrement both by the amount we're going to write */
         pcm_data_size -= transfer_size; left -= transfer_size;
-        (*env)->SetByteArrayRegion(env, temp_array, 0,
+        if (boosted)
+        {
+            memcpy(scratch, pcm_data_start, transfer_size);
+            boost_apply(scratch, transfer_size / 2);   /* 16-bit samples */
+            (*env)->SetByteArrayRegion(env, temp_array, 0,
+                                       transfer_size, (jbyte*)scratch);
+        }
+        else
+            (*env)->SetByteArrayRegion(env, temp_array, 0,
                                         transfer_size, (jbyte*)pcm_data_start);
 
         if (new_buffer)

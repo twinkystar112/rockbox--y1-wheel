@@ -909,6 +909,9 @@ void settings_apply(bool read_disk)
     CHART("<set_codepage");
 
     sound_settings_apply();
+#if (CONFIG_PLATFORM & PLATFORM_ANDROID)
+    audiohw_set_volume_boost(global_settings.volume_boost);
+#endif
 
 #ifdef HAVE_DISK_STORAGE
     audio_set_buffer_margin(global_settings.buffer_margin);

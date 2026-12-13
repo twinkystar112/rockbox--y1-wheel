@@ -998,6 +998,7 @@ struct user_settings
     bool sonora_menu_added;     /* SONORA items added to a saved menu order once */
     bool wheel_menu_np_first;   /* Now Playing + Playlists moved to the top once */
     int wheel_ab_prev;          /* the repeat mode before looping a part (A-B) */
+    int volume_boost;           /* dB of digital gain over the system maximum */
 #ifdef INNIOASIS_Y1
     int android_screen_timeout; /* Android screen timeout in seconds (0=never) */
 #endif

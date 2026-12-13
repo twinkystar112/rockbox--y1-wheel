@@ -50,6 +50,7 @@ public class RockboxPCM extends AudioTrack
     private int refillmark;
     private int maxstreamvolume;
     private int setstreamvolume = -1;
+    private boolean askedsafe = false;
     private float minpcmvolume;
     private float curpcmvolume = 0;
     private float curleftvol = 0;
@@ -309,6 +310,17 @@ public class RockboxPCM extends AudioTrack
             Logger.d("java:setStreamVolume("+streamvolume+")");
             setstreamvolume = streamvolume;
             audiomanager.setStreamVolume(streamtype, streamvolume, 0);
+            /* Android's "safe headphone volume" can refuse to go above a
+             * level without the user's say, silently. Ask once: with the
+             * system's volume panel showing, Android puts the question. */
+            if (!askedsafe &&
+                audiomanager.getStreamVolume(streamtype) < streamvolume)
+            {
+                askedsafe = true;
+                Logger.d("java:volume held back by the system, asking");
+                audiomanager.setStreamVolume(streamtype, streamvolume,
+                                             AudioManager.FLAG_SHOW_UI);
+            }
         }
 
         if (streamvolume > 0) {

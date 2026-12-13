@@ -42,4 +42,9 @@ AUDIOHW_SETTING(BASS_CUTOFF,   "",   0,  1,   1,   4,   1)
 AUDIOHW_SETTING(TREBLE_CUTOFF, "",   0,  1,   1,   4,   1)
 #endif
 
+/* Digital gain on top of the system's maximum volume, 0..12 dB. Loud
+ * passages are rounded off near full scale instead of clipped. */
+#define VOLUME_BOOST_MAX_DB 12
+void audiohw_set_volume_boost(int db);
+
 #endif /* __ANDROID_CODEC_H */
