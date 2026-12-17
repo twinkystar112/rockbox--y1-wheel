@@ -1,0 +1,109 @@
+# Wheel Nocturna - Now Playing for 480x360 (Innioasis Y1): cover and title
+# Original design for the Rockbox Y1 Wheel edition ("Nocturna" style). GPLv2+.
+# A template (see Wheel-Nocturna.sbs): the colours below are swapped for the
+# light, dark or palette ones when it is written out.
+# "#@ old=new" lines adapt the line below them (Typography & Fonts settings).
+%wd
+#@ Wheel-Secondary.fnt=${secondary}
+%Fl(2,Wheel-Secondary.fnt)
+#@ Wheel-Title.fnt=${title}
+%Fl(3,Wheel-Title.fnt)
+%Fl(4,22-Wheel-Icons.fnt)
+#@ Wheel-Display.fnt=${display}
+%Fl(5,Wheel-Display.fnt)
+#@ Wheel-Meta.fnt=${meta}
+%Fl(6,Wheel-Meta.fnt)
+%Fl(7,18-Wheel-Icons.fnt)
+%Fl(8,110-Wheel-Icons.fnt)
+#@ Wheel-Numeric.fnt=${numeric}
+%Fl(9,Wheel-Numeric.fnt)
+#
+# ---------- status row: clock on the left; Bluetooth, play state, battery on the right ----------
+%V(0,0,480,36,-)%Vb(ffffff)
+%Vd(np_clock)%Vd(np_icons)%Vd(np_bat)%?bc<%Vd(np_ok)|%?if(%bl,<,11)<%Vd(np_low)|%?if(%bl,<,21)<%Vd(np_mid)|%Vd(np_ok)>>>
+%Vl(np_clock,22,9,120,22,9)%Vf(3a3a3e)%Vb(ffffff)
+%?St(time format)<%cH:%cM|%cl:%cM>
+%Vl(np_icons,310,7,118,24,4)%Vf(3a3a3e)%Vb(ffffff)
+%ar%?Wq<S |>%?Wb<H |>%?ps<E |>%?mm<|F |G |E |F >%?bc< V|>
+%Vl(np_bat,438,12,32,15,-)%Vb(ffffff)
+%Wr(0,0,28,15,4,3a3a3e)%Wr(2,2,24,11,3,ffffff)%Wr(29,5,3,5,1,3a3a3e)
+%Vl(np_ok,442,16,20,7,-)%Vf(2fbf5b)%Vb(ffffff)
+%bl(0,0,20,7,noborder)
+%Vl(np_mid,442,16,20,7,-)%Vf(f0a020)%Vb(ffffff)
+%bl(0,0,20,7,noborder)
+%Vl(np_low,442,16,20,7,-)%Vf(e5413a)%Vb(ffffff)
+%bl(0,0,20,7,noborder)
+#
+# ---------- the cover (rounded), or a placeholder tile ----------
+%V(24,42,168,168,-)%Vb(ffffff)
+%Cl(0,0,168,168,c,c)
+%?C<%Vd(art)|%Vd(tile)%Vd(note)>
+%Vl(art,24,42,168,168,-)%Vb(ffffff)
+%Cd
+%Vl(tile,24,42,168,168,-)%Vb(ffffff)
+%Wr(0,0,168,168,12,cfcfd6)
+%Vl(note,24,70,168,112,8)%Vb(cfcfd6)%Vf(fffffe)
+%Vs(none)%acO
+#
+# ---------- title, artist, album ----------
+%V(212,54,250,36,5)%Vf(141416)%Vb(ffffff)
+%s%?it<%it|%fn>
+%V(212,94,250,28,2)%Vf(6e6e73)%Vb(ffffff)
+%s%?ia<%ia|%?iA<%iA|>>
+%V(212,124,250,22,6)%Vf(8e8e93)%Vb(ffffff)
+%s%?St(wheel np album)<%?id<%id|>|>%?St(wheel np details)<%?iy< · %iy|>|>
+#
+# chips: the format (accent), "lyrics" when there are some, the place in the list
+# (box and text on one line: the text is drawn over the box, without a background)
+%V(212,164,62,22,6)%Vf(accenttext)%Vb(ffffff)
+%Wr(0,0,62,22,6,accent)%Vs(none)%ac%?fc<MP1|MP2|MP3|AIFF|WAV|Ogg|FLAC|MPC|AC3|WV|ALAC|AAC|SHN|SID|ADX|NSF|SPX|SPC|APE|WMA|Opus|?>
+%V(282,164,1,1,-)%Vb(ffffff)
+%?Wy<%Vd(chip_lyr)%Vd(chip_pos2)|%Vd(chip_pos1)>
+%Vl(chip_lyr,282,164,72,22,6)%Vf(6e6e73)%Vb(ffffff)
+%Wr(0,0,72,22,6,d6d6dc)%Wr(1,1,70,20,5,ffffff)%Vs(none)%ac%Sx(Lyrics)
+%Vl(chip_pos1,282,164,90,22,6)%Vf(6e6e73)%Vb(ffffff)
+%Wr(0,0,90,22,6,d6d6dc)%Wr(1,1,88,20,5,ffffff)%Vs(none)%ac%pp / %pe
+%Vl(chip_pos2,362,164,90,22,6)%Vf(6e6e73)%Vb(ffffff)
+%Wr(0,0,90,22,6,d6d6dc)%Wr(1,1,88,20,5,ffffff)%Vs(none)%ac%pp / %pe
+#
+# ---------- the wave progress bar; the volume while the wheel turns; scrubbing ----------
+%V(0,220,480,1,-)%Vb(ffffff)
+%?Wm<%?mv(1.5)<%Vd(vol)|%Vd(prog)>|%Vd(scrub)>
+%Vl(prog,24,226,432,20,-)%Vf(141416)%Vb(ffffff)
+%Wv
+%Vl(prog,24,250,200,22,9)%Vf(8e8e93)%Vb(ffffff)
+%pc
+%Vl(prog,256,250,200,22,9)%Vf(8e8e93)%Vb(ffffff)
+%ar-%pr
+#
+%Vl(vol,24,229,26,22,4)%Vf(141416)%Vb(ffffff)
+R
+%Vl(vol,58,233,398,8,-)%Vf(accent)%Vb(dcdce1)
+%pv(0,0,398,8,noborder)
+%Vl(vol,24,250,432,22,9)%Vf(8e8e93)%Vb(ffffff)
+%ac%pv dB
+#
+%Vl(scrub,24,230,432,12,-)%Vf(accent)%Vb(dcdce1)
+%pb(0,0,432,12,noborder)
+%Vl(scrub,24,250,120,22,9)%Vf(141416)%Vb(ffffff)
+%pc
+%Vl(scrub,144,250,192,22,6)%Vf(8e8e93)%Vb(ffffff)
+%ac%Sx(Scrubbing)
+%Vl(scrub,336,250,120,22,9)%Vf(141416)%Vb(ffffff)
+%ar-%pr
+#
+# ---------- bottom row: volume, where the sound goes, more ----------
+%V(24,296,40,40,-)%Vb(ffffff)
+%Wr(0,0,40,40,20,d6d6dc)
+%V(32,305,24,22,4)%Vf(141416)%Vb(d6d6dc)
+%acR
+%V(140,298,200,36,-)%Vb(ffffff)
+%Wr(0,0,200,36,18,d6d6dc)
+%V(154,305,24,22,4)%Vf(141416)%Vb(d6d6dc)
+H
+%V(180,306,148,22,6)%Vf(141416)%Vb(d6d6dc)
+%s%Wh
+%V(416,296,40,40,-)%Vb(ffffff)
+%Wr(0,0,40,40,20,d6d6dc)
+%V(424,307,24,18,7)%Vf(141416)%Vb(d6d6dc)
+%acUUU

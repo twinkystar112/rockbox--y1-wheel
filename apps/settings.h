@@ -966,6 +966,8 @@ struct user_settings
     int  wheel_wall_strength;   /* how much of it shows: soft, medium, strong */
     bool wheel_wall_blur;       /* blurred (or sharp) */
     int  wheel_np_layout;       /* Now Playing: classic, big cover, minimal, vinyl */
+    int  wheel_style;           /* 0 classic Wheel, 1 Nocturna */
+    int  wheel_noc_np;          /* Nocturna Now Playing: cover and title, full-screen cover */
     bool wheel_np_album;        /* Now Playing shows the album */
     bool wheel_np_details;      /*   year, format, bitrate */
     bool wheel_np_next;         /*   the next song */

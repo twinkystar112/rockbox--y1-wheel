@@ -1,0 +1,78 @@
+# Wheel Nocturna - Now Playing for 480x360 (Innioasis Y1): full-screen cover
+# Original design for the Rockbox Y1 Wheel edition ("Nocturna" style). GPLv2+.
+# The cover fills the screen (%Cl with "f"); %Wz fades its bottom into the
+# bar below and writes the title (viewport font) and artist on it, in C, so
+# the text is redrawn with the cover. Its colours are its own: they stay the
+# same in light and dark mode (none of them is one the palettes swap).
+%wd
+#@ Wheel-Secondary.fnt=${secondary}
+%Fl(2,Wheel-Secondary.fnt)
+%Fl(4,22-Wheel-Icons.fnt)
+#@ Wheel-Display.fnt=${display}
+%Fl(5,Wheel-Display.fnt)
+#@ Wheel-Meta.fnt=${meta}
+%Fl(6,Wheel-Meta.fnt)
+%Fl(7,18-Wheel-Icons.fnt)
+%Fl(8,110-Wheel-Icons.fnt)
+#@ Wheel-Numeric.fnt=${numeric}
+%Fl(9,Wheel-Numeric.fnt)
+#
+# ---------- the cover, as large as the screen is wide ----------
+%V(0,0,480,300,5)%Vb(0b0b10)
+%Cl(0,0,480,300,cf)
+%Wz(30,96)
+%?C<%Vd(art)|%Vd(tile)%Vd(note)%Vd(t1)%Vd(t2)>
+%Vl(art,0,0,480,300,5)%Vb(0b0b10)
+%Cd
+# no cover: a dark tile with a note, and the title written normally
+%Vl(tile,0,0,480,300,-)%Vb(1c1c24)
+%Vl(note,0,40,480,112,8)%Vf(3a3a46)%Vb(1c1c24)
+%acO
+%Vl(t1,24,196,432,36,5)%Vf(fefefe)%Vb(1c1c24)
+%ac%s%?it<%it|%fn>
+%Vl(t2,24,236,432,28,2)%Vf(a9a9b2)%Vb(1c1c24)
+%ac%s%?ia<%ia|%?iA<%iA|>>
+#
+# ---------- the bar under it: progress (or volume, or scrubbing) ----------
+%V(0,300,480,60,-)%Vb(0b0b10)
+%?Wm<%?mv(1.5)<%Vd(vol)|%Vd(prog)>|%Vd(scrub)>
+%Vd(state)%Vd(out)%Vd(clock)
+%Vd(bat)%?bc<%Vd(ok)|%?if(%bl,<,11)<%Vd(low)|%?if(%bl,<,21)<%Vd(mid)|%Vd(ok)>>>
+%Vl(state,20,302,22,22,4)%Vf(fefefe)%Vb(0b0b10)
+%?mp<D|B|C|P|Q|B|C>
+%Vl(prog,48,304,60,22,9)%Vf(a9a9b2)%Vb(0b0b10)
+%pc
+%Vl(prog,112,306,252,18,-)%Vf(fefefe)%Vb(0b0b10)
+%Wv
+%Vl(prog,368,304,92,22,9)%Vf(a9a9b2)%Vb(0b0b10)
+%ar-%pr
+#
+%Vl(vol,48,304,26,22,4)%Vf(fefefe)%Vb(0b0b10)
+R
+%Vl(vol,80,311,300,8,-)%Vf(accent)%Vb(2a2a33)
+%pv(0,0,300,8,noborder)
+%Vl(vol,384,304,76,22,9)%Vf(a9a9b2)%Vb(0b0b10)
+%ar%pv dB
+#
+%Vl(scrub,48,304,70,22,9)%Vf(fefefe)%Vb(0b0b10)
+%pc
+%Vl(scrub,120,309,240,12,-)%Vf(accent)%Vb(2a2a33)
+%pb(0,0,240,12,noborder)
+%Vl(scrub,368,304,92,22,9)%Vf(fefefe)%Vb(0b0b10)
+%ar-%pr
+#
+# second line: where the sound goes, the clock and the battery
+%Vl(out,20,332,22,22,4)%Vf(a9a9b2)%Vb(0b0b10)
+H
+%Vl(out,46,333,250,22,6)%Vf(a9a9b2)%Vb(0b0b10)
+%s%Wh
+%Vl(clock,300,333,120,22,9)%Vf(a9a9b2)%Vb(0b0b10)
+%ar%?St(time format)<%cH:%cM|%cl:%cM>
+%Vl(bat,428,337,32,15,-)%Vb(0b0b10)
+%Wr(0,0,28,15,4,a9a9b2)%Wr(2,2,24,11,3,0b0b10)%Wr(29,5,3,5,1,a9a9b2)
+%Vl(ok,432,341,20,7,-)%Vf(2fbf5b)%Vb(0b0b10)
+%bl(0,0,20,7,noborder)
+%Vl(mid,432,341,20,7,-)%Vf(f0a020)%Vb(0b0b10)
+%bl(0,0,20,7,noborder)
+%Vl(low,432,341,20,7,-)%Vf(e5413a)%Vb(0b0b10)
+%bl(0,0,20,7,noborder)

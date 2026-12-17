@@ -38,6 +38,7 @@
 #include "core_alloc.h"
 #include "abrepeat.h"
 #include "lang.h"
+#include "button.h"
 #include "misc.h"
 #include "led.h"
 #include "peakmeter.h"
@@ -1363,6 +1364,29 @@ const char *get_token_value(struct gui_wps *gwps,
             return wheel_lyrics_available() ? "l" : NULL;
         case SKIN_TOKEN_WHEEL_LIBRARY_STATUS:
             return wheel_library_status(buf, buf_size);
+        case SKIN_TOKEN_WHEEL_OUTPUT:
+        {   /* where the sound goes; the Bluetooth name is asked for at most
+             * every few seconds (it's a call into Android) */
+            static char bt_name[48];
+            static long bt_checked = -1000;
+            if (wheel_bt_audio_connected())
+            {
+                if (TIME_AFTER(current_tick, bt_checked + 5 * HZ) || !bt_name[0])
+                {
+                    strlcpy(bt_name, wheel_bt_connected_name(), sizeof(bt_name));
+                    bt_checked = current_tick;
+                }
+                if (bt_name[0])
+                    return bt_name;
+            }
+            else
+                bt_name[0] = '\0';
+#ifdef HAVE_HEADPHONE_DETECTION
+            if (headphones_inserted())
+                return (char *)str(LANG_WHEEL_OUT_WIRED);
+#endif
+            return (char *)str(LANG_WHEEL_OUT_SPEAKER);
+        }
         case SKIN_TOKEN_LIST_ITEM_ICON:
         {
             struct listitem *li = (struct listitem *)SKINOFFSETTOPTR(get_skin_buffer(data), token->value.data);

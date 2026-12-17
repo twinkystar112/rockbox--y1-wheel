@@ -35,6 +35,10 @@
 #include "skin_display.h"
 #include "wheel/wheel_gel.h"
 #ifndef __PCTOOL__
+#include "audio.h"
+#include "wheel/wheel_flow.h"
+#endif
+#ifndef __PCTOOL__
 #include "wheel/wheel_lyrics.h"
 #endif
 #include "skin_engine.h"
@@ -325,6 +329,38 @@ static bool do_non_text_tags(struct gui_wps *gwps, struct skin_draw_info *info,
                         SKINOFFSETTOPTR(skin_buffer, token->value.data), SKIN_FIND_VP, data);
                 wheel_lyrics_draw_karaoke(gwps->display, &skin_vp->vp, nv ? &nv->vp : NULL,
                         (info->refresh_type & SKIN_REFRESH_ALL) == SKIN_REFRESH_ALL);
+            }
+#endif
+            break;
+        case SKIN_TOKEN_WHEEL_WAVEBAR:
+#ifndef __PCTOOL__
+            /* Y1 Wheel (Nocturna): the wave progress bar, drawn in C */
+            if (do_refresh && gwps->display->screen_type == SCREEN_MAIN)
+            {
+                struct wps_state *state = get_wps_state();
+                struct mp3entry *id3 = state ? state->id3 : NULL;
+                int permille = 0;
+                if (id3 && id3->length > 0)
+                {
+                    unsigned long el = id3->elapsed + state->ff_rewind_count;
+                    permille = (int)((unsigned long long)MIN(el, id3->length) * 1000 /
+                                     id3->length);
+                }
+                int st = audio_status();
+                bool moving = (st & AUDIO_STATUS_PLAY) && !(st & AUDIO_STATUS_PAUSE) &&
+                              wheel_screen_on();
+                wheel_wave_bar(gwps->display, permille, moving, current_tick);
+            }
+#endif
+            break;
+        case SKIN_TOKEN_WHEEL_ROUNDRECT:
+#ifndef __PCTOOL__
+            if (do_refresh)
+            {
+                struct wheel_round_rect *rr = SKINOFFSETTOPTR(skin_buffer, token->value.data);
+                if (rr)
+                    wheel_round_fill(gwps->display, rr->x, rr->y, rr->width, rr->height,
+                                     rr->radius, wheel_role_colour(rr->colour));
             }
 #endif
             break;

@@ -80,6 +80,26 @@ void wheel_reflect(struct screen *d, const fb_data *src, int stride,
 
 /* a Wheel theme is in use (corners and such only change those) */
 bool wheel_skin_is_wheel(void);
+/* ...in the Nocturna style (Settings > Appearance > Style) */
+bool wheel_nocturna(void);
+
+/* a filled box with round corners (radius r) at (x, y) of the current
+ * viewport; the corners are blended into what is on the screen */
+void wheel_round_fill(struct screen *d, int x, int y, int w, int h, int r,
+                      unsigned colour);
+/* Nocturna's progress bar, filling the current viewport: a wave in the
+ * viewport's foreground up to permille/1000 (moving while the music plays),
+ * then a thin line; the background colour is cleared first */
+void wheel_wave_bar(struct screen *d, int permille, bool moving, long phase_tick);
+/* darkens (x, y, w, h) of the current viewport towards colour, from top_pct
+ * at the top row to bottom_pct at the bottom, dithered */
+void wheel_scrim(struct screen *d, int x, int y, int w, int h,
+                 int top_pct, int bottom_pct, unsigned colour);
+/* a full-screen cover just drawn at (x, y, w, h): its bottom fades into the
+ * viewport's background colour and the song's title and artist are written
+ * on it (the title in the viewport's font, the artist in the UI font) */
+void wheel_cover_overlay(struct screen *d, int x, int y, int w, int h,
+                         int top_pct, int bottom_pct);
 
 /* rounds the corners of a picture just drawn at (x, y) of the current
  * viewport (radius r; a circle when r >= w/2): what is outside the arc

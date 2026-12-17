@@ -22,6 +22,27 @@ que ya trae Rockbox.
 > el Wi-Fi solo mientras envía scrobbles o descarga una letra**, y lo apaga después. También sirve
 > el internet del móvil por Bluetooth.
 
+## Estilo Nocturna (wheel-15)
+Una interfaz nueva, más moderna, que ya viene activada: **Ajustes › Apariencia › Estilo**
+cambia entre **Nocturna** y **Clásico** (el Wheel de siempre, con su brillo Aero).
+
+* **Menús:** el nombre de la pantalla en grande con una rayita del color de acento debajo, filas
+  limpias y la fila elegida como una píldora redondeada del color de acento. En el menú principal,
+  a la derecha, una tarjeta con la portada, el título, el artista y una barra ondulada.
+* **Ahora suena** (Apariencia › Ahora suena › Diseño Nocturna):
+  * *Portada y título:* portada redondeada a la izquierda, título grande, artista y álbum ·
+    año, etiquetas (formato, «Letra» si hay letra, posición en la lista), una **barra de
+    progreso ondulada** que se mueve mientras suena (y se queda lisa en pausa) y, abajo, volumen,
+    **a dónde va el sonido** (el nombre de los auriculares Bluetooth, «Auriculares» o «Altavoz») y
+    más opciones.
+  * *Portada a pantalla completa:* la portada ocupa la pantalla, se funde con la barra de abajo
+    (con tramado, para que la pantalla de 16 bits no haga bandas) y lleva encima el título y el
+    artista. Abajo: estado, tiempo, barra ondulada, salida de sonido, reloj y batería.
+* Funciona con **modo claro, oscuro y automático**, con el **color de acento**, con las
+  **paletas** (Wheel-Pal) y con la **tipografía** elegida. Nocturna siempre es mate (sin brillo Aero).
+* Girar la rueda en Ahora suena sigue mostrando el volumen; el modo de avance (scrub) y las letras
+  funcionan igual.
+
 ## Controles
 | En… | Acción | Resultado |
 |---|---|---|
@@ -320,7 +341,8 @@ sonido tras darle a Reproducir…) queda anotado con su tiempo en `.rockbox/whee
 | Tipografía | `apps/wheel/wheel_fontforge.c` (conversor), `wheel_typo.c` (registro, perfiles, temas), `wheel_typo_ui.c` (pantallas, vista previa), `fonts/typo/`, `utils/wheel/typography/` |
 | Respaldo de glifos / CJK | `firmware/font.c` (`font_set_fallbacks`, `font_glyph_source`), `firmware/drivers/lcd-bitmap-common.c`, `fonts/cjk/` (`build_cjk.py`) |
 | Traducciones | `utils/wheel/i18n/wheel_{fr,zh,ja,ko}.tsv` → `apply.py` → `apps/lang/*.lang` |
-| Etiquetas de skin nuevas | `%Lh %Lv %Wb %Wq %Wm %Wy %Wd %Wa..%Wo` en `lib/skin_parser/tag_table.*`, `apps/gui/skin_engine/skin_tokens.c` |
+| Etiquetas de skin nuevas | `%Lh %Lv %Wb %Wq %Wm %Wy %Wd %Wa..%Wo` en `lib/skin_parser/tag_table.*`, `apps/gui/skin_engine/skin_tokens.c`; Nocturna: `%Wv` (barra ondulada, llena su viewport), `%Wr(x,y,an,al,radio[,color])` (caja redondeada), `%Wh` (salida de sonido), `%Wz(arriba%,abajo%)` (tras un `%Cl(...,cf)`: funde la portada y escribe título y artista) en `skin_render.c`, `skin_tokens.c`, `skin_display.c` |
+| Estilo Nocturna | `wps/Wheel-Nocturna.sbs`, `wps/Wheel-NP-Nocturna.wps`, `wps/Wheel-NP-Inmersiva.wps` (plantillas), `apps/wheel/wheel_palette.c` (neutros claro/oscuro), `wheel_typo.c` (`scheme_templates`), `wheel_gel.c` (`wheel_wave_bar`, `wheel_round_fill`, `wheel_scrim`, `wheel_cover_overlay`) |
 | Tema | `wps/Wheel*.sbs/.wps` (plantillas con `#@`), `fonts/prebuilt/` (`utils/wheel/make_fonts.sh`) |
 | Paletas | `apps/wheel/wheel_palette.c` (tabla de colores por función, selector, fondo Aero) → `wheel_typo.c` (`typo_generate_palette`: genera `Wheel-Pal`) |
 | Acabado Aero | `apps/wheel/wheel_gel.c` (gel, surco, reflejo, esquinas, colores dinámicos `wrNN`), ganchos en `apps/gui/line.c` (selector), `apps/gui/scrollbar.c` (barras de progreso), `apps/gui/skin_engine/skin_display.c` (reflejo, portada redonda), `apps/gui/backdrop.c` (fondo sin tramado), `apps/misc.c` (`parse_color`) |

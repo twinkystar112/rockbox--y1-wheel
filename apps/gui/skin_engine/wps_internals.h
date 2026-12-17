@@ -157,6 +157,12 @@ struct draw_rectangle {
     unsigned end_colour;
 };
 
+/* Y1 Wheel %Wr: a box with round corners */
+struct wheel_round_rect {
+    int16_t x, y, width, height, radius;
+    unsigned colour;
+};
+
 struct align_pos {
     char* left;
     char* center;
@@ -283,6 +289,8 @@ struct skin_albumart {
     unsigned char yalign; /* WPS_ALBUMART_ALIGN_TOP, _CENTER, _BOTTOM */
     unsigned char state; /* WPS_ALBUMART_NONE, _CHECK, _LOAD */
     unsigned char round; /* Y1 Wheel: drawn as a circle ("o" in the alignment) */
+    unsigned char fill;  /* Y1 Wheel: fills the box, cropped ("f" in the alignment) */
+    unsigned char scrim_top, scrim_bottom; /* Y1 Wheel %Wz: darkened, with the title on it */
 
     int draw_handle;
 };

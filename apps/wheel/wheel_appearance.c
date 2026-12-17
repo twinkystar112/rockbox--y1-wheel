@@ -165,6 +165,9 @@ void wheel_appearance_apply(bool force)
     /* the typography profile replaces the theme's skins and UI font */
     if (typo_patch_settings_changed())
         changed = true;
+    /* Nocturna's own neutrals for lists and the screens drawn in C */
+    if (wheel_palette_nocturna_colours(loaded_variant == 1))
+        changed = true;
 #endif
 #ifdef HAVE_LCD_COLOR
     int a = global_settings.wheel_accent;
@@ -214,7 +217,7 @@ bool wheel_appearance_check(void)
 }
 
 /* ------------------------------ screen ------------------------------ */
-enum { AP_THEME, AP_PALETTE, AP_FINISH, AP_BACKGROUND, AP_TYPO, AP_NOWPLAYING, AP_PLVIEW,
+enum { AP_STYLE, AP_THEME, AP_PALETTE, AP_FINISH, AP_BACKGROUND, AP_TYPO, AP_NOWPLAYING, AP_PLVIEW,
        AP_MAINMENU, AP_LOOKS, AP_LANG, AP_MODE, AP_ACCENT, AP_BATTERY, AP_WHEEL, AP_IDLE,
        AP_LETTERS, AP_COUNT };
 
@@ -304,6 +307,11 @@ static const char *ap_get_name(int item, void *data, char *buf, size_t len)
     const char *value = "";
     switch (item)
     {
+        case AP_STYLE:
+            label = str(LANG_WHEEL_STYLE);
+            value = str(global_settings.wheel_style == 1 ? LANG_WHEEL_STYLE_1
+                                                         : LANG_WHEEL_STYLE_0);
+            break;
         case AP_THEME:
             label = str(LANG_WHEEL_THEME);
             value = wheel_theme_current();
@@ -415,6 +423,12 @@ static int ap_action(int action, struct gui_synclist *lists)
         return action;
     switch (gui_synclist_get_sel_pos(lists))
     {
+        case AP_STYLE:
+            /* Classic <-> Nocturna: the skins are generated again */
+            global_settings.wheel_style = global_settings.wheel_style == 1 ? 0 : 1;
+            splash(0, ID2P(LANG_WAIT));
+            wheel_appearance_apply(true);
+            break;
         case AP_THEME:
             wheel_theme_screen();
             break;

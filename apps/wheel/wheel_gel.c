@@ -27,12 +27,19 @@
 #include "wheel_gel.h"
 #if (CONFIG_PLATFORM & PLATFORM_HOSTED)
 #include "wheel_palette.h"
+#ifndef __PCTOOL__
+#include "audio.h"
+#include "metadata.h"
+#include "font.h"
+#include "rbunicode.h"
+#include "string-extra.h"
+#endif
 #endif
 
 bool wheel_aero_on(void)
 {
 #ifdef HAVE_LCD_COLOR
-    return global_settings.wheel_aero &&
+    return global_settings.wheel_aero && global_settings.wheel_style != 1 &&
            (strstr((char *)global_settings.sbs_file, "Wheel") != NULL ||
             global_settings.sbs_file[0] == '\0');
 #else
@@ -122,6 +129,8 @@ int wheel_gloss_pct(void)
 int wheel_corner_radius(void)
 {
     static const int r[3] = { 0, 6, 12 };
+    if (wheel_nocturna())
+        return 12;  /* Nocturna: soft pills and covers, whatever Corners says */
     int c = global_settings.wheel_corners;
     return r[c >= 0 && c < 3 ? c : 0];
 }
@@ -188,6 +197,11 @@ bool wheel_skin_is_wheel(void)
 {
     return strstr((char *)global_settings.sbs_file, "Wheel") != NULL ||
            global_settings.sbs_file[0] == '\0';
+}
+
+bool wheel_nocturna(void)
+{
+    return global_settings.wheel_style == 1 && wheel_skin_is_wheel();
 }
 
 static int isqrt(unsigned v)
@@ -273,6 +287,8 @@ void wheel_selection_part(struct screen *d, int x, int y, int w, int h,
 {
     int r = wheel_skin_is_wheel() ? wheel_corner_radius() : 0;
     bool gel = wheel_aero_on();
+    if (wheel_nocturna())
+        top = bottom;   /* a flat pill in the accent colour */
     if (r <= 0)
     {
         if (gel)
@@ -356,6 +372,247 @@ void wheel_reflect(struct screen *d, const fb_data *src, int stride,
     d->set_drawmode(DRMODE_SOLID);
     d->set_foreground(fg);
 }
+
+/* ------------------------------- Nocturna -------------------------------- */
+
+/* the colour on the screen at (x, y) of the viewport (what is drawn there) */
+static unsigned screen_at(struct viewport *vp, int x, int y)
+{
+    int ax = vp->x + x, ay = vp->y + y;
+    if (ax < 0 || ay < 0 || ax >= LCD_WIDTH || ay >= LCD_HEIGHT)
+        return vp->bg_pattern;
+    return FB_UNPACK_SCALAR_LCD(*FBADDR(ax, ay));
+}
+
+void wheel_round_fill(struct screen *d, int x, int y, int w, int h, int r,
+                      unsigned colour)
+{
+    struct viewport *vp = *d->current_viewport;
+    if (w <= 0 || h <= 0 || !vp)
+        return;
+    if (d->screen_type != SCREEN_MAIN || d->depth < 16)
+        r = 0;
+    r = MIN(r, MIN(w, h) / 2);
+    unsigned fg = d->get_foreground();
+    d->set_drawmode(DRMODE_SOLID);
+    d->set_foreground(colour);
+    if (r <= 0)
+    {
+        d->fillrect(x, y, w, h);
+        d->set_foreground(fg);
+        return;
+    }
+    d->fillrect(x, y + r, w, h - 2 * r);
+    for (int j = 0; j < h; j++)
+    {
+        if (j >= r && j < h - r)
+            continue;
+        int i = 0;
+        while (i < w)
+        {
+            int cov = corner_cover(i, j, w, h, r);
+            if (cov >= 100)
+            {   /* the straight middle of the row in one go */
+                int e = i;
+                while (e < w && corner_cover(e, j, w, h, r) >= 100)
+                    e++;
+                d->set_foreground(colour);
+                d->hline(x + i, x + e - 1, y + j);
+                i = e;
+                continue;
+            }
+            if (cov > 0)
+            {
+                d->set_foreground(wheel_blend(screen_at(vp, x + i, y + j), colour, cov));
+                d->drawpixel(x + i, y + j);
+            }
+            i++;
+        }
+    }
+    d->set_foreground(fg);
+}
+
+/* one period of a sine, x256 */
+static const short sine64[64] = {
+    0, 25, 50, 74, 98, 121, 142, 162, 181, 198, 213, 226, 237, 245, 251, 255,
+    256, 255, 251, 245, 237, 226, 213, 198, 181, 162, 142, 121, 98, 74, 50, 25,
+    0, -25, -50, -74, -98, -121, -142, -162, -181, -198, -213, -226, -237, -245, -251, -255,
+    -256, -255, -251, -245, -237, -226, -213, -198, -181, -162, -142, -121, -98, -74, -50, -25,
+};
+
+#define WAVE_LEN 16   /* pixels per wave */
+
+void wheel_wave_bar(struct screen *d, int permille, bool moving, long phase_tick)
+{
+    struct viewport *vp = *d->current_viewport;
+    if (!vp || d->screen_type != SCREEN_MAIN || d->depth < 16)
+        return;
+    int w = vp->width, h = vp->height;
+    unsigned fg = vp->fg_pattern, bg = vp->bg_pattern;
+    unsigned rest = wheel_blend(bg, fg, 22);
+    permille = MAX(0, MIN(1000, permille));
+    const int knob_w = 4;
+    int px = (w - knob_w) * permille / 1000;  /* where the knob starts */
+    int cy16 = h * 8;                          /* centre line, x16 */
+    int amp = moving ? MIN(4, h / 2 - 3) : 0;  /* flat while paused */
+    const int half16 = 19;                     /* half the line's thickness, x16 */
+    d->set_drawmode(DRMODE_SOLID | DRMODE_INVERSEVID);
+    d->fillrect(0, 0, w, h);
+    d->set_drawmode(DRMODE_SOLID);
+    /* what is still to play: a straight thin line */
+    if (px + knob_w + 3 < w)
+    {
+        d->set_foreground(rest);
+        d->fillrect(px + knob_w + 3, h / 2 - 1, w - (px + knob_w + 3), 2);
+    }
+    /* what has played: a wave that runs while the music does */
+    int phase = moving ? (int)((phase_tick * WAVE_LEN / HZ) % WAVE_LEN) : 0;
+    int top = MAX(0, h / 2 - amp - 3), bottom = MIN(h, h / 2 + amp + 3);
+    for (int x = 0; x < px - 2; x++)
+    {
+        int k = ((x + WAVE_LEN - phase) % WAVE_LEN) * 64 / WAVE_LEN;
+        int yc16 = cy16 - amp * sine64[k] / 16;
+        /* the slope stretches the line: a thicker vertical cut */
+        int k2 = (k + 16) & 63;  /* cosine: the slope */
+        int s256 = amp * sine64[k2] * 6283 / (WAVE_LEN * 1000);
+        int thick16 = half16 * isqrt((unsigned)(65536 + s256 * s256)) / 256;
+        for (int y = top; y < bottom; y++)
+        {
+            int dist = y * 16 + 8 - yc16;
+            if (dist < 0)
+                dist = -dist;
+            int cov = (thick16 + 8 - dist) * 100 / 16;
+            if (cov <= 0)
+                continue;
+            if (cov > 100)
+                cov = 100;
+            d->set_foreground(cov >= 100 ? fg : wheel_blend(bg, fg, cov));
+            d->drawpixel(x, y);
+        }
+    }
+    /* the knob: a rounded upright bar */
+    wheel_round_fill(d, px, 1, knob_w, h - 2, 2, fg);
+    d->set_foreground(fg);
+}
+
+/* how dark the scrim is at row j of h: from top_pct to bottom_pct, eased */
+static int scrim_pct(int j, int h, int top_pct, int bottom_pct)
+{
+    if (h <= 1)
+        return bottom_pct;
+    int t = j * 1000 / (h - 1);
+    int e = t * t / 1000;   /* slow at first, like a soft shadow */
+    return top_pct + (bottom_pct - top_pct) * e / 1000;
+}
+
+/* a 4x4 ordered dither, so the 16-bit screen shows no bands */
+static const unsigned char bayer4[16] = {
+    0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5,
+};
+
+void wheel_scrim(struct screen *d, int x, int y, int w, int h,
+                 int top_pct, int bottom_pct, unsigned colour)
+{
+    struct viewport *vp = *d->current_viewport;
+    if (!vp || w <= 0 || h <= 0 || d->screen_type != SCREEN_MAIN || d->depth < 16)
+        return;
+    unsigned fg = d->get_foreground();
+    d->set_drawmode(DRMODE_SOLID);
+    int cr = RGB_UNPACK_RED(colour), cg = RGB_UNPACK_GREEN(colour),
+        cb = RGB_UNPACK_BLUE(colour);
+    for (int j = 0; j < h; j++)
+    {
+        /* in 1/16 percent steps, so the dither has something to spread */
+        int a16 = scrim_pct(j, h, top_pct * 16, bottom_pct * 16);
+        if (a16 <= 0)
+            continue;
+        for (int i = 0; i < w; i++)
+        {
+            unsigned c = screen_at(vp, x + i, y + j);
+            int r = RGB_UNPACK_RED(c), g = RGB_UNPACK_GREEN(c), b = RGB_UNPACK_BLUE(c);
+            int dith = bayer4[((y + j) & 3) * 4 + ((x + i) & 3)] - 8;  /* -8..7 */
+            r += ((cr - r) * a16 + dith * 50) / 1600;
+            g += ((cg - g) * a16 + dith * 50) / 1600;
+            b += ((cb - b) * a16 + dith * 50) / 1600;
+            r = MAX(0, MIN(255, r)); g = MAX(0, MIN(255, g)); b = MAX(0, MIN(255, b));
+            d->set_foreground(LCD_RGBPACK(r, g, b));
+            d->drawpixel(x + i, y + j);
+        }
+    }
+    d->set_foreground(fg);
+}
+
+#ifndef __PCTOOL__
+/* text centred at y, cut with an ellipsis to fit max_w */
+static void centred_text(struct screen *d, int cx, int y, int max_w, const char *text)
+{
+    char buf[200];
+    int tw, th;
+    strlcpy(buf, text, sizeof(buf));
+    d->getstringsize((unsigned char *)buf, &tw, &th);
+    if (tw > max_w)
+    {
+        int n = utf8length((unsigned char *)buf);
+        while (n > 1)
+        {
+            n--;
+            int cut = utf8seek((unsigned char *)buf, n);
+            strlcpy(buf + cut, "\xe2\x80\xa6", sizeof(buf) - cut);  /* "..." */
+            d->getstringsize((unsigned char *)buf, &tw, &th);
+            if (tw <= max_w)
+                break;
+        }
+    }
+    d->putsxy(cx - tw / 2, y, (unsigned char *)buf);
+}
+
+void wheel_cover_overlay(struct screen *d, int x, int y, int w, int h,
+                         int top_pct, int bottom_pct)
+{
+    struct viewport *vp = *d->current_viewport;
+    if (!vp || d->screen_type != SCREEN_MAIN || d->depth < 16)
+        return;
+    unsigned band = vp->bg_pattern;
+    /* fade the bottom of the cover into the colour of the bar under it */
+    int sh = h * 55 / 100;
+    if (bottom_pct)
+        wheel_scrim(d, x, y + h - sh, w, sh, 0, bottom_pct, band);
+    if (top_pct)
+        wheel_scrim(d, x, y, w, MIN(h / 4, 72), top_pct, 0, band);
+
+    struct mp3entry *id3 = audio_current_track();
+    if (!id3)
+        return;
+    const char *title = id3->title;
+    if (!title || !*title)
+    {
+        title = strrchr(id3->path, '/');
+        title = title ? title + 1 : "";
+    }
+    const char *artist = id3->artist && *id3->artist ? id3->artist :
+                         id3->albumartist && *id3->albumartist ? id3->albumartist : "";
+    int old_font = vp->font;
+    unsigned fg = d->get_foreground();
+    int title_font = vp->font, small_font = d->getuifont();
+    int th = font_get(title_font)->height, ah = font_get(small_font)->height;
+    int cx = x + w / 2, max_w = w - 48;
+    int ay = y + h - 10 - ah;
+    int ty = (*artist ? ay : y + h - 10) - th + 2;
+    d->set_drawmode(DRMODE_FG);
+    d->setfont(title_font);
+    d->set_foreground(LCD_RGBPACK(255, 255, 255));
+    centred_text(d, cx, ty, max_w, title);
+    if (*artist)
+    {
+        d->setfont(small_font);
+        d->set_foreground(wheel_blend(band, LCD_RGBPACK(255, 255, 255), 78));
+        centred_text(d, cx, ay, max_w, artist);
+    }
+    d->setfont(old_font);
+    d->set_drawmode(DRMODE_SOLID);
+    d->set_foreground(fg);
+}
+#endif
 
 void wheel_selection(struct screen *d, int x, int y, int w, int h)
 {

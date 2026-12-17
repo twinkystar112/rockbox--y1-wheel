@@ -117,9 +117,41 @@ static const struct wheel_palette classic[2] = {
         0x1f1f22 }, 0x0f0f11, 0x0f0f11, 0xffffff },
 };
 
+/* Nocturna (Settings > Appearance > Style): the same roles in the new
+ * style's neutrals - an ink-black or a cool pale page that the top bar
+ * shares, no hairline, a soft grey track */
+static const struct wheel_palette nocturna[2] = {
+    { "Nocturna", LANG_WHEEL_PAL_DESC_0, false,
+      { 0xf2f2f5, 0x111114, 0x3f3f46, 0x111114, 0x5c5c66, 0x6b6b75, 0x3f3f46, 0xf2f2f5,
+        0xfafafc, 0xe4e4ea, 0xf2f2f5, 0xdcdce2, 0xffffff, 0xd4d4d8, 0xd4d4d8, 0xe4e4ea,
+        0xd9d9df }, 0xffffff, 0xffffff, 0xffffff },
+    { "Nocturna", LANG_WHEEL_PAL_DESC_0, true,
+      { 0x0b0b0d, 0xf4f4f5, 0xd4d4d8, 0xf4f4f5, 0xa1a1aa, 0x8c8c94, 0xd4d4d8, 0x0b0b0d,
+        0x121215, 0x1c1c21, 0x0b0b0d, 0x26262c, 0x8c8c94, 0x2c2c33, 0x2c2c33, 0x050506,
+        0x08080a }, 0x0b0b0d, 0x0b0b0d, 0xffffff },
+};
+
 const struct wheel_palette *wheel_palette_classic(bool dark)
 {
+    if (global_settings.wheel_style == 1)
+        return &nocturna[dark ? 1 : 0];
     return &classic[dark ? 1 : 0];
+}
+
+bool wheel_palette_nocturna_colours(bool dark)
+{
+    if (global_settings.wheel_style != 1 || wheel_palette_active())
+        return false;
+    const struct wheel_palette *p = &nocturna[dark ? 1 : 0];
+    int fg = LCD_RGBPACK((p->c[PR_TEXT] >> 16) & 0xff, (p->c[PR_TEXT] >> 8) & 0xff,
+                         p->c[PR_TEXT] & 0xff);
+    int bg = LCD_RGBPACK((p->c[PR_BG] >> 16) & 0xff, (p->c[PR_BG] >> 8) & 0xff,
+                         p->c[PR_BG] & 0xff);
+    if (global_settings.fg_color == fg && global_settings.bg_color == bg)
+        return false;
+    global_settings.fg_color = fg;
+    global_settings.bg_color = bg;
+    return true;
 }
 
 /* ------------------------- colour helpers (0xRRGGBB) ------------------------- */
@@ -380,6 +412,12 @@ void wheel_palette_bar(unsigned *bg, unsigned *fg)
     const struct wheel_palette *p = wheel_palette_active();
     if (p)
     {
+        *bg = rgb(p->c[PR_BAR]);
+        *fg = rgb(p->c[PR_BARTEXT]);
+    }
+    else if (global_settings.wheel_style == 1)
+    {
+        p = &nocturna[strstr((char *)global_settings.sbs_file, "Dark") ? 1 : 0];
         *bg = rgb(p->c[PR_BAR]);
         *fg = rgb(p->c[PR_BARTEXT]);
     }

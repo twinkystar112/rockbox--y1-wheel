@@ -432,6 +432,11 @@ sub buildzip {
             copy($f, "$temp_dir/wps/");
         }
     }
+    # Y1 Wheel: the menus of the Nocturna style (template of the generated skins)
+    if($bitmap && -f "$ROOT/wps/Wheel-Nocturna.sbs") {
+        glob_mkdir("$temp_dir/wps");
+        copy("$ROOT/wps/Wheel-Nocturna.sbs", "$temp_dir/wps/");
+    }
     # Chinese / Japanese / Korean glyph fallback fonts (Noto Sans, SIL OFL)
     if($bitmap && -d "$ROOT/fonts/cjk") {
         glob_mkdir("$temp_dir/fonts/cjk");

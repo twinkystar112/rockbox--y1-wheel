@@ -807,7 +807,18 @@ void draw_album_art(struct gui_wps *gwps, int handle_id, bool clear)
     short width = bmp->width;
     short height = bmp->height;
 
-    if (aa->width > 0)
+    /* Y1 Wheel: "f" covers fill their box; the middle of the cover shows */
+    int src_x = 0, src_y = 0;
+    if (aa->fill && aa->width > 0 && aa->height > 0)
+    {
+        width = MIN(bmp->width, aa->width);
+        height = MIN(bmp->height, aa->height);
+        src_x = (bmp->width - width) / 2;
+        src_y = (bmp->height - height) / 2;
+        x += (aa->width - width) / 2;
+        y += (aa->height - height) / 2;
+    }
+    else if (aa->width > 0)
     {
         /* Crop if the bitmap is too wide */
         width = MIN(bmp->width, aa->width);
@@ -819,7 +830,7 @@ void draw_album_art(struct gui_wps *gwps, int handle_id, bool clear)
             x += (aa->width - width) / 2;
     }
 
-    if (aa->height > 0)
+    if (aa->height > 0 && !aa->fill)
     {
         /* Crop if the bitmap is too high */
         height = MIN(bmp->height, aa->height);
@@ -834,7 +845,7 @@ void draw_album_art(struct gui_wps *gwps, int handle_id, bool clear)
     if (!clear)
     {
         /* Draw the bitmap */
-        gwps->display->bitmap_part((fb_data*)bmp->data, 0, 0,
+        gwps->display->bitmap_part((fb_data*)bmp->data, src_x, src_y,
                                     STRIDE(gwps->display->screen_type,
                                         bmp->width, bmp->height),
                                    x, y, width, height);
@@ -848,7 +859,10 @@ void draw_album_art(struct gui_wps *gwps, int handle_id, bool clear)
 #ifdef HAVE_LCD_COLOR
         /* Y1 Wheel: rounded (or round, for the vinyl label) covers; the
          * glossy finish reflects the cover below it */
-        if (wheel_skin_is_wheel())
+        if (aa->scrim_bottom || aa->scrim_top)
+            wheel_cover_overlay(gwps->display, x, y, width, height,
+                                aa->scrim_top, aa->scrim_bottom);
+        else if (wheel_skin_is_wheel())
         {
             int r = aa->round ? MIN(width, height) / 2 : wheel_corner_radius();
             wheel_round_mask(gwps->display, x, y, width, height, r);

@@ -1,0 +1,132 @@
+# Wheel Nocturna - status bar + menus for 480x360 (Innioasis Y1)
+# Original design for the Rockbox Y1 Wheel edition ("Nocturna" style). GPLv2+.
+# Fonts: Inter (SIL OFL) and the generated Wheel-Icons / Wheel-Row fonts.
+# A template: Settings > Appearance > Style > Nocturna writes it out as
+# Wheel-Aero.sbs / Wheel-Dark-Aero.sbs (or Wheel-Pal.sbs with a palette),
+# with every colour below swapped for the light, dark or palette one
+# (apps/wheel/wheel_palette.c lists which colour is which).
+# "#@ old=new" lines adapt the line below them (Typography & Fonts).
+#
+#@ 40-Wheel-Row.fnt=${row}
+%Fl(2,40-Wheel-Row.fnt)
+#@ 40-Wheel-RowSel.fnt=${rowsel}
+%Fl(3,40-Wheel-RowSel.fnt)
+%Fl(4,22-Wheel-Icons.fnt)
+%Fl(5,110-Wheel-Icons.fnt)
+#@ Wheel-Meta.fnt=${meta}
+%Fl(6,Wheel-Meta.fnt)
+#@ Wheel-Secondary.fnt=${secondary}
+%Fl(7,Wheel-Secondary.fnt)
+#@ Wheel-Title.fnt=${title}
+%Fl(8,Wheel-Title.fnt)
+#@ Wheel-Numeric.fnt=${numeric}
+%Fl(9,Wheel-Numeric.fnt)
+#@ Wheel-Numeric.fnt=${jumbo}
+%Fl(10,Wheel-Numeric.fnt)
+#
+# ---------- UI viewport: the list, with the card on the right in the main menu ----------
+%Vi(full,0,48,480,312,2)
+%Vi(half,0,48,272,312,2)
+%?cs<%?St(wheel pane)<%VI(half)|%VI(half)|%VI(half)|%VI(full)>|%VI(full)>
+#
+# ---------- list rows: the selected one is a pill in the accent colour ----------
+#@ 480,40)=480,${row_h})
+%Lb(item,480,40)
+#@ -,40,=-,${row_h},
+%Vl(item,0,0,-,40,2)%Vf(141416)%Vb(ffffff)
+#@ |\s\s\s\s%LT=|${pad}\s%LT %Lv\s\s=%Lv${rpad} ›\s\s=›${rpad}
+%?Lc<|    %LT%ar%?Lv<%Lv  |>%?Lh<›  |>>
+#@ -,40,=-,${row_h},
+%Vl(item,0,0,-,40,3)%Vg(accent2,accent,accenttext)
+#@ )\s\s\s\s%LT=)${pad}\s%LT %Lv\s\s=%Lv${rpad} ›\s\s=›${rpad}
+%?Lc<%Vs(gradient)    %LT%ar%?Lv<%Lv  |>%?Lh<›  |>|>
+#
+# ---------- right card: what's playing (main menu only) ----------
+%Vl(pane,272,48,208,312,-)%Vb(ffffff)
+%Wr(6,4,194,300,18,f2f2f5)
+#
+%Cl(0,0,160,160,c,c)
+%Vl(art,296,68,160,160,-)%Vb(f2f2f5)
+%Cd
+%Vl(tile,296,68,160,160,-)%Vb(f2f2f5)
+%Wr(0,0,160,160,12,cfcfd6)
+%Vl(note,296,92,160,112,5)%Vb(cfcfd6)%Vf(fffffe)
+%Vs(none)%acO
+#
+%Vl(cap1,284,242,184,28,7)%Vf(141416)%Vb(f2f2f5)
+%ac%s%?it<%it|%fn>
+%Vl(cap2,284,270,184,22,6)%Vf(6e6e73)%Vb(f2f2f5)
+%ac%s%?ia<%ia|%?iA<%iA|>>
+%Vl(mini,302,300,148,12,-)%Vf(141416)%Vb(f2f2f5)
+%Wv
+#
+# library being built on the first start
+%Vl(lib,284,246,184,44,6)%Vf(6e6e73)%Vb(f2f2f5)
+%ac%Wd
+#
+# the clock card
+%Vl(clock,284,112,184,76,10)%Vf(141416)%Vb(f2f2f5)
+%ac%?St(time format)<%cH:%cM|%cl:%cM>
+%Vl(clock,284,194,184,26,7)%Vf(6e6e73)%Vb(f2f2f5)
+%ac%ca %cd %cb
+#
+# the "up next" card
+%Vl(next,284,70,184,22,6)%Vf(8e8e93)%Vb(f2f2f5)
+%ac%Sx(Now Playing)
+%Vl(next,284,94,184,28,7)%Vf(141416)%Vb(f2f2f5)
+%ac%s%?it<%it|%fn>
+%Vl(next,284,122,184,22,6)%Vf(accent)%Vb(f2f2f5)
+%ac%s%?ia<%ia|%?iA<%iA|>>
+%Vl(next,312,164,128,1,-)
+%dr(0,0,-,-,d1d1d6)
+%Vl(next,284,178,184,22,6)%Vf(8e8e93)%Vb(f2f2f5)
+%ac%Sx(Up Next)
+%Vl(next,284,202,184,28,7)%Vf(141416)%Vb(f2f2f5)
+%ac%s%?It<%It|%?Fn<%Fn|->>
+%Vl(next,284,230,184,22,6)%Vf(6e6e73)%Vb(f2f2f5)
+%ac%s%?Ia<%Ia|>
+#
+# ---------- top bar: the screen's name in big letters, a short accent line under it ----------
+%V(0,0,480,48,-)%Vb(f7f7f9)
+%?cs<%?St(wheel pane)<%Vd(pane)|%Vd(pane)|%Vd(pane)|>|>
+%?cs<%?St(wheel pane)<%?C<%Vd(art)|%Vd(tile)%Vd(note)>|%Vd(clock)|%?mp<%Vd(clock)|%Vd(next)>|>|>
+%?cs<%?St(wheel pane)<%?mp<%?Wd<%Vd(lib)|>|%Vd(cap1)%Vd(cap2)%Vd(mini)>|%?mp<|%Vd(cap1)%Vd(cap2)%Vd(mini)>|%?mp<|%Vd(mini)>|>|>
+# (Settings > Appearance > Top bar: battery percentage, clock and the name
+#  shown on the main menu instead of "Rockbox")
+%?St(battery percentage)<%Vd(pct)%?St(wheel bar clock)<%Vd(icons_pct_c)|%Vd(icons_pct)>|%?St(wheel bar clock)<%Vd(icons_c)|%Vd(icons)>>
+%?St(wheel bar clock)<%Vd(title_c)%Vd(barclock)|%?St(battery percentage)<%Vd(title_p)|%Vd(title)>>
+%Vd(mark)%Vd(bat)%?bc<%Vd(bat_ok)|%?if(%bl,<,11)<%Vd(bat_low)|%?if(%bl,<,21)<%Vd(bat_mid)|%Vd(bat_ok)>>>
+%Vl(title,18,6,300,34,8)%Vf(141415)%Vb(f7f7f9)
+%s%?Lt<%Lt|%?St(wheel bar name)<%St(wheel bar name)|Rockbox>>
+%Vl(title_p,18,6,250,34,8)%Vf(141415)%Vb(f7f7f9)
+%s%?Lt<%Lt|%?St(wheel bar name)<%St(wheel bar name)|Rockbox>>
+%Vl(title_c,18,6,250,34,8)%Vf(141415)%Vb(f7f7f9)
+%s%?Lt<%Lt|%?St(wheel bar name)<%St(wheel bar name)|Rockbox>>
+%Vl(mark,19,40,16,4,-)%Vb(f7f7f9)
+%Wr(0,0,16,4,2,accent)
+%Vl(barclock,286,12,70,22,9)%Vf(3a3a3e)%Vb(f7f7f9)
+%ar%?St(time format)<%cH:%cM|%cl:%cM>
+#
+# status icons: scrobbles waiting, Bluetooth headphones, play state, and a
+# bolt while on the charger
+%Vl(icons,320,11,112,24,4)%Vf(3a3a3e)%Vb(f7f7f9)
+%ar%?Wq<S |>%?Wb<H |>%?mp<|B|C|P|Q|B|C>%?bc< V|>
+%Vl(icons_pct,270,11,112,24,4)%Vf(3a3a3e)%Vb(f7f7f9)
+%ar%?Wq<S |>%?Wb<H |>%?mp<|B|C|P|Q|B|C>%?bc< V|>
+%Vl(icons_c,360,11,72,24,4)%Vf(3a3a3e)%Vb(f7f7f9)
+%ar%?Wq<S |>%?Wb<H |>%?mp<|B|C|P|Q|B|C>%?bc< V|>
+%Vl(icons_pct_c,270,11,62,24,4)%Vf(3a3a3e)%Vb(f7f7f9)
+%ar%?Wq<S |>%?Wb<H |>%?mp<|B|C|P|Q|B|C>%?bc< V|>
+%Vl(pct,382,12,50,22,9)%Vf(3a3a3e)%Vb(f7f7f9)
+%ar%?if(%bl,>,-1)<%bl%%|>
+#
+# battery: a slim rounded cell filled to the charge level - green, amber
+# below 20 %, red below 10 % (green while charging)
+%Vl(bat,438,16,32,15,-)%Vb(f7f7f9)
+%Wr(0,0,28,15,4,3a3a3e)%Wr(2,2,24,11,3,f7f7f9)%Wr(29,5,3,5,1,3a3a3e)
+%Vl(bat_ok,442,20,20,7,-)%Vf(2fbf5b)%Vb(f7f7f9)
+%bl(0,0,20,7,noborder)
+%Vl(bat_mid,442,20,20,7,-)%Vf(f0a020)%Vb(f7f7f9)
+%bl(0,0,20,7,noborder)
+%Vl(bat_low,442,20,20,7,-)%Vf(e5413a)%Vb(f7f7f9)
+%bl(0,0,20,7,noborder)

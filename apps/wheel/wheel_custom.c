@@ -176,7 +176,9 @@ static const int corner_names[] = { LANG_WHEEL_CORNERS_0, LANG_WHEEL_CORNERS_1,
 
 static const char *finish_text(char *buf, size_t len)
 {
-    strlcpy(buf, str(finish_names[global_settings.wheel_aero ? 1 : 0]), len);
+    /* (Nocturna is always matte) */
+    strlcpy(buf, str(finish_names[global_settings.wheel_aero &&
+                                  global_settings.wheel_style != 1 ? 1 : 0]), len);
     return buf;
 }
 
@@ -295,8 +297,21 @@ static const int layout_names[] = { LANG_WHEEL_NP_L0, LANG_WHEEL_NP_L1, LANG_WHE
                                     LANG_WHEEL_NP_L3, LANG_WHEEL_NP_L4 };
 static const int bar_names[] = { LANG_WHEEL_NP_BAR_0, LANG_WHEEL_NP_BAR_1 };
 
+static const int noc_np_names[] = { LANG_WHEEL_NOC_NP_0, LANG_WHEEL_NOC_NP_1 };
+
 void wheel_np_screen(void)
 {
+    if (global_settings.wheel_style == 1)
+    {   /* Nocturna has its own two layouts */
+        static const struct opt noc[] = {
+            { LANG_WHEEL_NOC_NP, &global_settings.wheel_noc_np, NULL, ARRAYLEN(noc_np_names),
+              noc_np_names, remake, NULL, NULL },
+            { LANG_WHEEL_NP_ALBUM, NULL, &global_settings.wheel_np_album, 0, NULL, redraw, NULL, NULL },
+            { LANG_WHEEL_NP_DETAILS, NULL, &global_settings.wheel_np_details, 0, NULL, redraw, NULL, NULL },
+        };
+        options_screen(LANG_WHEEL_NOW_PLAYING, noc, ARRAYLEN(noc));
+        return;
+    }
     static const struct opt opts[] = {
         { LANG_WHEEL_NP_LAYOUT, &global_settings.wheel_np_layout, NULL, ARRAYLEN(layout_names), layout_names, remake,
           NULL, NULL },
@@ -521,6 +536,7 @@ static void *const look_settings[] = {
     &global_settings.wheel_np_details, &global_settings.wheel_np_next,
     &global_settings.wheel_np_bar, &global_settings.wheel_pane,
     &global_settings.wheel_appearance, &global_settings.wheel_accent,
+    &global_settings.wheel_style, &global_settings.wheel_noc_np,
 };
 
 static int look_list(char names[][64], int max)
@@ -1285,7 +1301,10 @@ const char *wheel_custom_value(int which, char *buf, size_t len)
         case WCV_FINISH:     return finish_text(buf, len);
         case WCV_BACKGROUND: return wall_text(buf, len);
         case WCV_NP:
-            strlcpy(buf, str(layout_names[MAX(0, MIN((int)ARRAYLEN(layout_names) - 1, global_settings.wheel_np_layout))]), len);
+            if (global_settings.wheel_style == 1)
+                strlcpy(buf, str(noc_np_names[global_settings.wheel_noc_np == 1 ? 1 : 0]), len);
+            else
+                strlcpy(buf, str(layout_names[MAX(0, MIN((int)ARRAYLEN(layout_names) - 1, global_settings.wheel_np_layout))]), len);
             break;
         case WCV_MENU:
             strlcpy(buf, str(pane_names[MAX(0, MIN(3, global_settings.wheel_pane))]), len);

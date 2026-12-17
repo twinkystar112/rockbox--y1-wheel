@@ -24355,3 +24355,115 @@
     *: "Volume Boost"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_WHEEL_STYLE
+  desc: Y1 Wheel appearance: overall look
+  user: core
+  <source>
+    *: "Style"
+  </source>
+  <dest>
+    *: "Style"
+  </dest>
+  <voice>
+    *: "Style"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_WHEEL_STYLE_0
+  desc: Y1 Wheel style
+  user: core
+  <source>
+    *: "Classic"
+  </source>
+  <dest>
+    *: "Classic"
+  </dest>
+  <voice>
+    *: "Classic"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_WHEEL_STYLE_1
+  desc: Y1 Wheel style (a proper name)
+  user: core
+  <source>
+    *: "Nocturna"
+  </source>
+  <dest>
+    *: "Nocturna"
+  </dest>
+  <voice>
+    *: "Nocturna"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_WHEEL_NOC_NP
+  desc: Y1 Wheel Nocturna now playing layout
+  user: core
+  <source>
+    *: "Nocturna layout"
+  </source>
+  <dest>
+    *: "Nocturna layout"
+  </dest>
+  <voice>
+    *: "Nocturna layout"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_WHEEL_NOC_NP_0
+  desc: Y1 Wheel Nocturna now playing
+  user: core
+  <source>
+    *: "Cover and title"
+  </source>
+  <dest>
+    *: "Cover and title"
+  </dest>
+  <voice>
+    *: "Cover and title"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_WHEEL_NOC_NP_1
+  desc: Y1 Wheel Nocturna now playing
+  user: core
+  <source>
+    *: "Full-screen cover"
+  </source>
+  <dest>
+    *: "Full-screen cover"
+  </dest>
+  <voice>
+    *: "Full-screen cover"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_WHEEL_OUT_SPEAKER
+  desc: Y1 Wheel now playing: audio output
+  user: core
+  <source>
+    *: "Speaker"
+  </source>
+  <dest>
+    *: "Speaker"
+  </dest>
+  <voice>
+    *: "Speaker"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_WHEEL_OUT_WIRED
+  desc: Y1 Wheel now playing: audio output
+  user: core
+  <source>
+    *: "Headphones"
+  </source>
+  <dest>
+    *: "Headphones"
+  </dest>
+  <voice>
+    *: "Headphones"
+  </voice>
+</phrase>

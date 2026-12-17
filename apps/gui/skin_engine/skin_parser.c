@@ -669,6 +669,48 @@ static int parse_viewporttextstyle(struct skin_element *element,
     return 0;
 }
 
+/* Y1 Wheel %Wr(x, y, width, height, radius [, colour]) */
+static int parse_wheel_roundrect(struct skin_element *element,
+                                 struct wps_token *token,
+                                 struct wps_data *wps_data)
+{
+    (void)wps_data;
+    struct skin_tag_parameter *param;
+    struct wheel_round_rect *rr = skin_buffer_alloc(sizeof(*rr));
+    if (!rr)
+        return -1;
+    rr->x = percent_parse_param(get_param(element, 0), curr_vp->vp.width);
+    rr->y = percent_parse_param(get_param(element, 1), curr_vp->vp.height);
+    param = get_param(element, 2);
+    rr->width = isdefault(param) ? curr_vp->vp.width - rr->x
+                                 : percent_parse_param(param, curr_vp->vp.width);
+    param = get_param(element, 3);
+    rr->height = isdefault(param) ? curr_vp->vp.height - rr->y
+                                  : percent_parse_param(param, curr_vp->vp.height);
+    rr->radius = get_param(element, 4)->data.number;
+    rr->colour = curr_vp->vp.fg_pattern;
+    if (element->params_count > 5 &&
+        !parse_color(curr_screen, get_param_text(element, 5), &rr->colour))
+        return -1;
+    token->value.data = PTRTOSKINOFFSET(skin_buffer, rr);
+    return 0;
+}
+
+/* Y1 Wheel %Wz(top %, bottom %): after a %Cl with "f", darken the cover */
+static int parse_wheel_scrim(struct skin_element *element,
+                             struct wps_token *token,
+                             struct wps_data *wps_data)
+{
+    (void)token;
+    struct skin_albumart *aa = SKINOFFSETTOPTR(skin_buffer, wps_data->albumart);
+    if (!aa)
+        return 0;   /* no cover in this skin: nothing to darken */
+    int t = get_param(element, 0)->data.number, b = get_param(element, 1)->data.number;
+    aa->scrim_top = MAX(0, MIN(100, t));
+    aa->scrim_bottom = MAX(0, MIN(100, b));
+    return 0;
+}
+
 static int parse_drawrectangle( struct skin_element *element,
                                 struct wps_token *token,
                                 struct wps_data *wps_data)
@@ -1489,6 +1531,8 @@ static int parse_albumart_load(struct skin_element* element,
     aa->xalign = WPS_ALBUMART_ALIGN_CENTER; /* default */
     aa->yalign = WPS_ALBUMART_ALIGN_CENTER; /* default */
     aa->round = 0;
+    aa->fill = 0;
+    aa->scrim_top = aa->scrim_bottom = 0;
 
     aa->x = percent_parse_param(get_param(element, 0), curr_vp->vp.width);
     aa->y =  percent_parse_param(get_param(element, 1), curr_vp->vp.height);
@@ -1511,6 +1555,14 @@ static int parse_albumart_load(struct skin_element* element,
 
     dimensions.width = aa->width;
     dimensions.height = aa->height;
+    /* Y1 Wheel: "f" fills the box: a square cover as wide as the longer
+     * side, the middle of it shown */
+    if (element->params_count > 4 && !isdefault(get_param(element, 4)) &&
+        strchr(get_param_text(element, 4), 'f'))
+    {
+        aa->fill = 1;
+        dimensions.width = dimensions.height = MAX(aa->width, aa->height);
+    }
 
     albumart_slot = playback_claim_aa_slot(&dimensions);
 
@@ -2540,6 +2592,12 @@ static int skin_element_callback(struct skin_element* element, void* data)
 #endif
                     break;
 #if (LCD_DEPTH > 1) || (defined(HAVE_REMOTE_LCD) && (LCD_REMOTE_DEPTH > 1))
+                case SKIN_TOKEN_WHEEL_ROUNDRECT:
+                    function = parse_wheel_roundrect;
+                    break;
+                case SKIN_TOKEN_WHEEL_SCRIM:
+                    function = parse_wheel_scrim;
+                    break;
                 case SKIN_TOKEN_DRAWRECTANGLE:
                     function = parse_drawrectangle;
                     break;

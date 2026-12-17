@@ -230,6 +230,14 @@ static const struct tag_info legal_tags[] =
     /* the sung lyric line and the next, wrapped; S = viewport with the next line's font */
     TAG(SKIN_TOKEN_WHEEL_KARAOKE,          "Wk", "S", SKIN_REFRESH_DYNAMIC),
     TAG(SKIN_TOKEN_WHEEL_LIBRARY_STATUS,   "Wd", "", SKIN_REFRESH_DYNAMIC),
+    /* Nocturna: the wave progress bar (fills its viewport) */
+    TAG(SKIN_TOKEN_WHEEL_WAVEBAR,          "Wv", "", SKIN_REFRESH_PLAYER_PROGRESS),
+    /* a box with round corners: x, y, width, height, radius [, colour] */
+    TAG(SKIN_TOKEN_WHEEL_ROUNDRECT,        "Wr", "[IP][IP][ip][ip]i|s", SKIN_REFRESH_STATIC),
+    /* where the sound goes: the Bluetooth device's name, headphones or speaker */
+    TAG(SKIN_TOKEN_WHEEL_OUTPUT,           "Wh", "", SKIN_REFRESH_DYNAMIC),
+    /* full-screen cover: darken it from top % to bottom % and write the title on it */
+    TAG(SKIN_TOKEN_WHEEL_SCRIM,            "Wz", "ii", SKIN_REFRESH_STATIC),
     TAG(SKIN_TOKEN_LIST_NEEDS_SCROLLBAR,  "LB", BAR_PARAMS, SKIN_REFRESH_DYNAMIC),
 
     TAG(SKIN_TOKEN_TOP_QUICKSETTING_NAME,    "QT" , "", SKIN_REFRESH_DYNAMIC),

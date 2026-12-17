@@ -82,6 +82,9 @@ void wheel_palette_bar(unsigned *bg, unsigned *fg);
 bool wheel_palette_patch_colours(void);
 /* the classic Wheel colours (light or dark) as a scheme */
 const struct wheel_palette *wheel_palette_classic(bool dark);
+/* Nocturna without a palette: its text and page colours for lists and the
+ * screens drawn in C; true if they changed */
+bool wheel_palette_nocturna_colours(bool dark);
 /* the scheme the skin generator is writing (NULL: the active palette) */
 void wheel_palette_use(const struct wheel_palette *p);
 /* writes the backdrop of that scheme into wps/<skin>/ (gel bar, background

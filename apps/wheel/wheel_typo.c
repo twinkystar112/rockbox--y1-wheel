@@ -1143,6 +1143,26 @@ static const struct wheel_palette *scheme_for(const char *name)
     return NULL;
 }
 
+static const char * const np_templates[] = {
+    "Wheel", "Wheel-NP-Big", "Wheel-NP-Minimal", "Wheel-NP-Vinyl", "Wheel-NP-Karaoke",
+};
+
+/* the templates a scheme is made from: the menus (.sbs) and Now Playing */
+static void scheme_templates(const char **sbs, const char **wps)
+{
+    if (global_settings.wheel_style == 1)
+    {   /* Nocturna: its own menus and two Now Playing layouts */
+        *sbs = "Wheel-Nocturna";
+        *wps = global_settings.wheel_noc_np == 1 ? "Wheel-NP-Inmersiva" : "Wheel-NP-Nocturna";
+        return;
+    }
+    int layout = global_settings.wheel_np_layout;
+    if (layout < 0 || layout >= (int)ARRAYLEN(np_templates))
+        layout = 0;
+    *sbs = "Wheel";
+    *wps = np_templates[layout];
+}
+
 /* first line of a generated scheme: what it was made from */
 static void scheme_signature(const char *name, char *buf, size_t size)
 {
@@ -1164,19 +1184,16 @@ static void scheme_signature(const char *name, char *buf, size_t size)
         MIXIN(global_settings.wheel_custom_bg);
         MIXIN(global_settings.wheel_custom_accent);
     }
+    MIXIN(global_settings.wheel_style);
+    MIXIN(global_settings.wheel_noc_np);
     /* the templates themselves (an update may change them) */
     {
-        static const char * const tpl[] = {
-            "Wheel.sbs", "Wheel.wps", "Wheel-NP-Big.wps", "Wheel-NP-Minimal.wps",
-            "Wheel-NP-Vinyl.wps", "Wheel-NP-Karaoke.wps",
-        };
-        int l = global_settings.wheel_np_layout;
-        for (unsigned i = 0; i < ARRAYLEN(tpl); i++)
+        const char *tpl[2];
+        scheme_templates(&tpl[0], &tpl[1]);
+        for (unsigned i = 0; i < 2; i++)
         {
-            if (i >= 1 && (int)i != l + 1)
-                continue;
             char path[MAX_PATH];
-            snprintf(path, sizeof(path), WPS_DIR "/%s", tpl[i]);
+            snprintf(path, sizeof(path), WPS_DIR "/%s.%s", tpl[i], i ? "wps" : "sbs");
             long n = 0;
             char *t = read_all(path, &n, 65536);
             if (t)
@@ -1214,21 +1231,18 @@ static bool scheme_current(const char *name)
     return strstr(have, want) != NULL;
 }
 
-static const char * const np_templates[] = {
-    "Wheel", "Wheel-NP-Big", "Wheel-NP-Minimal", "Wheel-NP-Vinyl", "Wheel-NP-Karaoke",
-};
-
 static bool gen_scheme(const char *name)
 {
     const struct wheel_palette *p = scheme_for(name);
     if (!p)
         return false;
     int layout = global_settings.wheel_np_layout;
-    if (layout < 0 || layout >= (int)ARRAYLEN(np_templates))
-        layout = 0;
-    bool aero = global_settings.wheel_aero;
+    bool nocturna = global_settings.wheel_style == 1;
+    const char *tpl_sbs, *tpl_wps;
+    scheme_templates(&tpl_sbs, &tpl_wps);
+    bool aero = global_settings.wheel_aero && !nocturna;   /* Nocturna is matte */
     bool pic = global_settings.wheel_wallpaper[0] != '\0';
-    bool vinyl = layout == 3;
+    bool vinyl = !nocturna && layout == 3;
     wheel_palette_use(p);
     skin_vars((const char (*)[64])active_files, active.np_pct);
     mkdir(WPS_DIR);
@@ -1247,7 +1261,7 @@ static bool gen_scheme(const char *name)
         gen_prelude = prelude;
         gen_aero = aero && global_settings.wheel_reflect;
         char src[MAX_PATH], dst[MAX_PATH];
-        snprintf(src, sizeof(src), WPS_DIR "/%s.%s", wps ? np_templates[layout] : "Wheel",
+        snprintf(src, sizeof(src), WPS_DIR "/%s.%s", wps ? tpl_wps : tpl_sbs,
                  wps ? "wps" : "sbs");
         snprintf(dst, sizeof(dst), WPS_DIR "/%s.%s", name, wps ? "wps" : "sbs");
         ok = gen_skin(src, dst, (const char (*)[64])active_files, typo_row_height(&active), true);
@@ -1310,6 +1324,9 @@ static const char *wheel_skin_for(bool dark)
 {
     if (wheel_palette_active())
         return "Wheel-Pal";
+    /* Nocturna is always generated from its own templates */
+    if (global_settings.wheel_style == 1)
+        return dark ? "Wheel-Dark-Aero" : "Wheel-Aero";
     /* the classic colours, generated with the finish, image or layout */
     if (global_settings.wheel_aero || global_settings.wheel_wallpaper[0] ||
         global_settings.wheel_np_layout)
