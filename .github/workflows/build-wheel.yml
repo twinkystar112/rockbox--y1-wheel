@@ -4,11 +4,12 @@ name: Build Y1 Wheel + SONORA
 # this branch: update_360p.zip (install from the Y1's Firmware Update menu),
 # rockbox.apk and the full-flash ROM zips (type A and type B).
 #
-# Runs on every push to y1-wheel, or by hand from the Actions tab.
+# Runs on every push to y1-wheel (rockbox--y1-wheel) or main (nightbox-y1),
+# or by hand from the Actions tab.
 
 on:
   push:
-    branches: [ "y1-wheel" ]
+    branches: [ "y1-wheel", "main" ]
   workflow_dispatch:
 
 permissions:
