@@ -97,10 +97,14 @@ jobs:
         cd android/y1/build
         rm -rf update update.zip update_360p.zip
         mkdir update
-        wget -q https://github.com/rockbox-y1/rockbox/releases/download/stock-menu/better-Y_3.1.2_v1.1.0-dev1_patched.apk
-        cp better-Y_*.apk com.innioasis.y1.apk
+        # the stock Innioasis app: rockbox-y1 no longer publishes it, so it is
+        # optional; without it, update.sh keeps the one already on the Y1
+        if wget -q https://github.com/rockbox-y1/rockbox/releases/download/stock-menu/better-Y_3.1.2_v1.1.0-dev1_patched.apk; then
+          cp better-Y_*.apk update/com.innioasis.y1.apk
+        else
+          echo "::warning::stock Innioasis app not available; update_360p.zip is built without it"
+        fi
         cp -r libs update/libs
-        cp com.innioasis*.apk update/.
         cp rockbox.apk update/rockbox.apk
         for f in install-recovery.sh 99Y1ButtonScript switch-to-stock.sh update.sh Rockbox.kl Stock.kl; do
           cp ../scripts/$f update/.
@@ -121,6 +125,9 @@ jobs:
         sha256sum update_360p.zip rockbox.apk | tee SHA256SUMS.txt
 
     - name: bundle full-flash ROMs
+      # they need base ROMs from rockbox-y1's releases; if those are gone the
+      # update and the APK are still published
+      continue-on-error: true
       run: |
         android/y1/wheel-build-rom.sh type-a-base rom_360p.zip
         android/y1/wheel-build-rom.sh type-b-base rom_type_b_360p.zip

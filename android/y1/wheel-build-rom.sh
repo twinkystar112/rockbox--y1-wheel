@@ -29,15 +29,19 @@ done
 
 rm -rf "$WORK"; mkdir -p "$WORK"; cd "$WORK"
 wget -q "$REL/$BASE_TAG/rom.zip"
-wget -q "$REL/stock-menu/better-Y_3.1.2_v1.1.0-dev1_patched.apk"
-cp better-Y_*.apk com.innioasis.y1.apk
+# the stock Innioasis app is optional (rockbox-y1 no longer publishes it)
+if wget -q "$REL/stock-menu/better-Y_3.1.2_v1.1.0-dev1_patched.apk"; then
+    cp better-Y_*.apk com.innioasis.y1.apk
+else
+    echo "stock Innioasis app not available: the ROM is built without it" >&2
+fi
 unzip -q rom.zip
 mkdir mount_sys mount_user
 sudo mount -t ext4 -o loop system.img mount_sys
 sudo mount -t ext4 -o loop userdata.img mount_user
 trap 'cd "$WORK"; sudo umount mount_sys mount_user 2>/dev/null || true' EXIT
 
-sudo cp com.innioasis.y1.apk mount_user/data/com.innioasis.y1.apk
+[ -f com.innioasis.y1.apk ] && sudo cp com.innioasis.y1.apk mount_user/data/com.innioasis.y1.apk
 sudo cp "$SCRIPTS/LeanKeyKeyboardPro_v5.2.15_r.apk" mount_user/data/LeanKeyKeyboardPro_v5.2.15_r.apk
 sudo cp "$BUILD/rockbox.apk" mount_sys/app/org.rockbox.apk
 sudo chmod 644 mount_sys/app/org.rockbox.apk
